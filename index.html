@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Wars Hyperspace Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        canvas {
+            display: block;
+        }
+        
+        .title {
+            position: absolute;
+            top: 20px;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            font-size: 24px;
+            text-align: center;
+            text-shadow: 0 0 10px #fff;
+            pointer-events: none;
+        }
+        
+        .title h1 {
+            font-size: 48px;
+            color: #f4d03f;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            animation: titlePulse 2s infinite;
+        }
+        
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="title">
+        <h1>Star Wars</h1>
+    </div>
+    <canvas id="hyperspaceCanvas"></canvas>
+    
+    <script>
+        const canvas = document.getElementById('hyperspaceCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let stars = [];
+        
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        
+        class Star {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = (Math.random() - 0.5) * width * 4;
+                this.y = (Math.random() - 0.5) * height * 4;
+                this.z = Math.random() * width;
+                this.size = Math.random() * 2 + 1;
+                this.speed = 20 + Math.random() * 30;
+            }
+        }
+        
+        function initStars() {
+            stars = [];
+            const numStars = Math.floor((width * height) / 5000);
+            for (let i = 0; i < numStars; i++) {
+                stars.push(new Star());
+            }
+        }
+        
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, width, height);
+            
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            stars.forEach(star => {
+                const scale = 1 / (star.z / width);
+                const x = centerX + (star.x * scale);
+                const y = centerY + (star.y * scale);
+                
+                const prevScale = 1 / ((star.z - star.speed) / width);
+                const endX = centerX + (star.x * prevScale);
+                const endY = centerY + (star.y * prevScale);
+                
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(endX, endY);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = star.size * (width / star.z);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.arc(x, y, star.size * (width / star.z) / 2, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            });
+            
+            stars.forEach(star => {
+                star.z -= star.speed;
+                if (star.z <= 0) {
+                    star.reset();
+                }
+            });
+            
+            requestAnimationFrame(draw);
+        }
+        
+        resize();
+        initStars();
+        draw();
+        
+        window.addEventListener('resize', () => {
+            resize();
+            initStars();
+        });
+    </script>
+</body>
+</html>
